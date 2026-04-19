@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Darna - Gérez vos tâches ménagères";
+}
+
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center min-vh-75">
+        <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+            <div class="mb-4">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                    <i class="fas fa-star me-1"></i> Plus de 5000 utilisateurs
+                </span>
+            </div>
+            <h1 class="display-4 fw-bold mb-3">
+                Organisez votre<br>
+                <span class="text-gradient">maison en équipe</span>
+            </h1>
+            <p class="lead text-muted mb-4">
+                Darna vous aide à gérer les tâches ménagères en famille ou en colocation.
+                Finies les disputes, place à la collaboration !
+            </p>
+            @if (!User.Identity.IsAuthenticated)
+            {
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg rounded-pill px-4">
+                        <i class="fas fa-rocket me-2"></i> Commencer
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                        <i class="fas fa-sign-in-alt me-2"></i> Connexion
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    <a asp-controller="Households" asp-action="Create" class="btn btn-primary btn-lg rounded-pill px-4">
+                        <i class="fas fa-plus-circle me-2"></i> Créer une colocation
+                    </a>
+                    <a asp-controller="Households" asp-action="Join" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                        <i class="fas fa-door-open me-2"></i> Rejoindre
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="col-lg-6 text-center">
+            <div class="hero-illustration">
+                <img src="https://i.pinimg.com/1200x/d3/9f/ea/d39feaa41139ae3d9888f426b20be647.jpg"
+                     alt="Famille faisant le ménage"
+                     class="img-fluid rounded-4 shadow-lg"
+                     style="width: 100%; max-width: 500px; object-fit: cover; height: 350px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5 pt-5 g-4">
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-users fa-3x text-primary"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Travail d'équipe</h4>
+                <p class="text-muted">Chacun participe, plus personne ne se sent lésé</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-chart-line fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Suivi des progrès</h4>
+                <p class="text-muted">Visualisez qui fait quoi et quand</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card text-center p-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-gift fa-3x text-warning"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Récompenses</h4>
+                <p class="text-muted">Gagnez des points et offrez-vous des cadeaux</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="row mt-5 pt-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-6 fw-bold">Comment ça <span class="text-gradient">marche ?</span></h2>
+            <p class="text-muted">3 étapes simples pour une maison bien organisée</p>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card text-center p-4">
+                <div class="step-number mb-3">1</div>
+                <div class="step-icon mb-3">
+                    <i class="fas fa-building fa-2x text-primary"></i>
+                </div>
+                <h5 class="fw-bold">Créez votre espace</h5>
+                <p class="text-muted small">Créez une colocation ou rejoignez-en une</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card text-center p-4">
+                <div class="step-number mb-3">2</div>
+                <div class="step-icon mb-3">
+                    <i class="fas fa-tasks fa-2x text-success"></i>
+                </div>
+                <h5 class="fw-bold">Organisez les tâches</h5>
+                <p class="text-muted small">Créez, assignez et validez les tâches</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card text-center p-4">
+                <div class="step-number mb-3">3</div>
+                <div class="step-icon mb-3">
+                    <i class="fas fa-gift fa-2x text-warning"></i>
+                </div>
+                <h5 class="fw-bold">Gagnez des points</h5>
+                <p class="text-muted small">Échangez vos points contre des récompenses</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-75 {
+        min-height: 75vh;
+    }
+
+    .text-gradient {
+        background: linear-gradient(135deg, #6366f1 0%, #14b8a6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .step-card {
+        background: white;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #6366f1 0%, #14b8a6 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin: 0 auto;
+    }
+
+    .step-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .hero-illustration img {
+        max-width: 100%;
+        height: auto;
+        object-fit: cover;
+    }
+</style>

@@ -1,0 +1,77 @@
+﻿@model Darna.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Modifier la tâche";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-warning text-white rounded-top-4 py-3">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-edit me-2"></i> Modifier la tâche
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="post">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <input type="hidden" name="HouseholdId" value="@Model.HouseholdId" />
+                        <input type="hidden" name="Status" value="@((int)Model.Status)" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Titre</label>
+                            <input name="Title" class="form-control" value="@Model.Title" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description</label>
+                            <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Points</label>
+                            <input name="Points" type="number" class="form-control" value="@Model.Points" min="1" max="100" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Catégorie</label>
+                            <select name="CategoryId" class="form-select" required>
+                                <option value="">-- Sélectionner --</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var cat in ViewBag.Categories)
+                                    {
+                                        if (cat.Id == Model.CategoryId)
+                                        {
+                                            <option value="@cat.Id" selected>@cat.Icon @cat.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@cat.Id">@cat.Icon @cat.Name</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date limite</label>
+                            <input name="DueDate" type="date" class="form-control" value="@(Model.DueDate?.ToString("yyyy-MM-dd"))" />
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning rounded-pill py-2">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill py-2">
+                                <i class="fas fa-arrow-left me-2"></i> Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

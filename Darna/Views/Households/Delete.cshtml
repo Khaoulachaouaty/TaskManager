@@ -1,0 +1,135 @@
+﻿@model Darna.Models.Household
+
+@{
+    ViewData["Title"] = $"Supprimer - {Model.Name}";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-danger text-white rounded-top-4 py-3">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Supprimer la colocation
+                    </h3>
+                </div>
+                <div class="card-body p-4 text-center">
+
+                    <div class="mb-4">
+                        <i class="fas fa-building fa-4x text-danger opacity-50"></i>
+                    </div>
+
+                    <h4 class="fw-bold mb-3">Êtes-vous sûr de vouloir supprimer ?</h4>
+
+                    <div class="alert alert-danger rounded-3">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong>⚠️ Attention ! Cette action est irréversible.</strong>
+                        <ul class="text-start mt-3 mb-0">
+                            <li><i class="fas fa-trash-alt me-2"></i> La colocation <strong>@Model.Name</strong> sera définitivement supprimée</li>
+                            <li><i class="fas fa-tasks me-2"></i> Toutes les tâches seront supprimées</li>
+                            <li><i class="fas fa-tags me-2"></i> Toutes les catégories seront supprimées</li>
+                            <li><i class="fas fa-gift me-2"></i> Toutes les récompenses seront supprimées</li>
+                            <li><i class="fas fa-users me-2"></i> Tous les membres seront retirés</li>
+                            <li class="text-success"><i class="fas fa-star me-2"></i> Les points des membres sont conservés</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-light rounded-3 p-3 mb-4">
+                        <div class="row">
+                            <div class="col-6 text-start">
+                                <small class="text-muted">Nom</small>
+                                <p class="fw-bold mb-0">@Model.Name</p>
+                            </div>
+                            <div class="col-6 text-start">
+                                <small class="text-muted">Date de création</small>
+                                <p class="fw-bold mb-0">@Model.CreatedDate.ToString("dd/MM/yyyy")</p>
+                            </div>
+                            <div class="col-6 text-start mt-2">
+                                <small class="text-muted">Code d'accès</small>
+                                <p class="fw-bold mb-0"><code>@Model.AccessCode</code></p>
+                            </div>
+                            <div class="col-6 text-start mt-2">
+                                <small class="text-muted">Membres</small>
+                                <p class="fw-bold mb-0">@(Model.Members?.Count ?? 0) membres</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Delete" method="post" id="deleteForm">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="d-flex gap-3 justify-content-center">
+                            <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmDeleteBtn">
+                                <i class="fas fa-trash-alt me-2"></i> Confirmer la suppression
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                                <i class="fas fa-arrow-left me-2"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation supplémentaire -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-danger text-white rounded-top-4">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirmation finale
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                <h5 class="fw-bold">⚠️ Suppression définitive</h5>
+                <p class="text-muted">Cette action est irréversible. Toutes les données de la colocation seront perdues.</p>
+                <div class="alert alert-warning rounded-3">
+                    <small>Pour confirmer, tapez le nom de la colocation : <strong>@Model.Name</strong></small>
+                    <input type="text" id="confirmName" class="form-control mt-2" placeholder="Tapez le nom exact" />
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center border-0 pb-4">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="finalConfirmBtn" disabled>
+                    <i class="fas fa-trash-alt me-2"></i> Supprimer définitivement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Modal de confirmation
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const finalConfirmBtn = document.getElementById('finalConfirmBtn');
+        const confirmName = document.getElementById('confirmName');
+        const deleteForm = document.getElementById('deleteForm');
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+
+        // Ouvrir le modal
+        confirmDeleteBtn.addEventListener('click', function() {
+            confirmModal.show();
+        });
+
+        // Vérifier le nom saisi
+        confirmName.addEventListener('input', function() {
+            const householdName = '@Model.Name';
+            if (this.value === householdName) {
+                finalConfirmBtn.disabled = false;
+            } else {
+                finalConfirmBtn.disabled = true;
+            }
+        });
+
+        // Soumettre le formulaire
+        finalConfirmBtn.addEventListener('click', function() {
+            deleteForm.submit();
+        });
+    </script>
+}

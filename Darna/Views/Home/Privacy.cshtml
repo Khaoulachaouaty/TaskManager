@@ -1,0 +1,101 @@
+﻿@{
+    ViewData["Title"] = "Confidentialité";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <div class="mb-4">
+                    <div class="icon-circle bg-primary bg-opacity-10 d-inline-flex p-3 rounded-4">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">Confidentialité</h1>
+                <p class="lead text-muted">Vos données sont en sécurité avec nous</p>
+                <span class="badge bg-light text-muted px-3 py-2 rounded-pill">
+                    <i class="fas fa-calendar-alt me-1"></i> Dernière mise à jour : Mars 2025
+                </span>
+            </div>
+
+            <!-- Cards -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="info-card p-4">
+                        <i class="fas fa-database fa-2x text-primary mb-3"></i>
+                        <h5 class="fw-bold">Données collectées</h5>
+                        <ul class="text-muted ps-3 small">
+                            <li>Nom, prénom et email</li>
+                            <li>Tâches et points gagnés</li>
+                            <li>Informations de colocation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-card p-4">
+                        <i class="fas fa-lock fa-2x text-success mb-3"></i>
+                        <h5 class="fw-bold">Protection des données</h5>
+                        <ul class="text-muted ps-3 small">
+                            <li>Mots de passe chiffrés</li>
+                            <li>Accès sécurisé</li>
+                            <li>Aucun partage avec des tiers</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-card p-4">
+                        <i class="fas fa-user-check fa-2x text-warning mb-3"></i>
+                        <h5 class="fw-bold">Vos droits</h5>
+                        <ul class="text-muted ps-3 small">
+                            <li>Droit d'accès et de rectification</li>
+                            <li>Droit à l'oubli</li>
+                            <li>Droit à la portabilité</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-card p-4">
+                        <i class="fas fa-envelope fa-2x text-info mb-3"></i>
+                        <h5 class="fw-bold">Contact</h5>
+                        <p class="text-muted small mb-0">
+                            Pour toute question :<br>
+                            <a href="mailto:privacy@darna.com" class="text-decoration-none">privacy@darna.com</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back button -->
+            <div class="text-center mt-5">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i> Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+</style>

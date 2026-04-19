@@ -1,0 +1,517 @@
+﻿@using System.Security.Claims
+@using Darna.Models
+@model IEnumerable<Darna.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Tâches";
+    var isAdmin = ViewBag.IsAdmin == true;
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var today = DateTime.Today;
+
+    var myPendingTasks = Model.Where(t => t.AssignedToUserId == currentUserId && t.Status == TaskItemStatus.Pending && (!t.DueDate.HasValue || t.DueDate.Value.Date >= today)).ToList();
+    var myLateTasks = Model.Where(t => t.AssignedToUserId == currentUserId && t.Status == TaskItemStatus.Late).ToList();
+    var myCompletedTasks = Model.Where(t => t.AssignedToUserId == currentUserId && t.Status == TaskItemStatus.Completed).ToList();
+    var otherTasks = Model.Where(t => t.AssignedToUserId != currentUserId).ToList();
+
+    var allTasks = myPendingTasks.Concat(myLateTasks).Concat(myCompletedTasks).Concat(otherTasks).ToList();
+}
+
+<div class="tasks-container">
+    <!-- Barre de recherche et filtres -->
+    <div class="filters-bar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher une tâche..." class="search-input">
+        </div>
+        <div class="filter-group">
+            <select id="statusFilter" class="filter-select">
+                <option value="all">Tous les statuts</option>
+                <option value="pending">En cours</option>
+                <option value="completed">Terminées</option>
+                <option value="late">En retard</option>
+            </select>
+            <select id="categoryFilter" class="filter-select">
+                <option value="all">Toutes les catégories</option>
+                @{
+                    var categories = allTasks.Select(t => t.Category?.Name).Where(c => !string.IsNullOrEmpty(c)).Distinct();
+                    foreach (var cat in categories)
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                }
+            </select>
+            <select id="assignedFilter" class="filter-select">
+                <option value="all">Tous les membres</option>
+                <option value="me">Moi-même</option>
+                @{
+                    var members = allTasks.Select(t => t.AssignedToUser?.FullName).Where(m => !string.IsNullOrEmpty(m)).Distinct();
+                    foreach (var member in members)
+                    {
+                        <option value="@member">@member</option>
+                    }
+                }
+            </select>
+            <button id="resetFilters" class="btn-reset">
+                <i class="fas fa-undo-alt"></i> Réinitialiser
+            </button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="task-table" id="taskTable">
+            <thead>
+                <tr>
+                    <th>Tâche</th>
+                    <th>Catégorie</th>
+                    <th>Assigné à</th>
+                    <th>Date limite</th>
+                    <th>Points</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in allTasks)
+                {
+                    var canComplete = task.Status == TaskItemStatus.Pending && task.AssignedToUserId == currentUserId && (!task.DueDate.HasValue || task.DueDate.Value.Date >= today);
+                    var dateClass = task.DueDate.HasValue ? (task.DueDate.Value.Date < today ? "date-past" : (task.DueDate.Value.Date == today ? "date-today" : "date-future")) : "date-none";
+                    var statusClass = task.Status == TaskItemStatus.Late ? "status-late" : (task.Status == TaskItemStatus.Completed ? "status-completed" : "status-pending");
+                    var statusText = task.Status == TaskItemStatus.Late ? "En retard" : (task.Status == TaskItemStatus.Completed ? "Terminée" : "En cours");
+
+                    <tr class="task-row @statusClass"
+                        data-title="@task.Title.ToLower()"
+                        data-category="@(task.Category?.Name ?? "")"
+                        data-assigned="@(task.AssignedToUser?.FullName ?? "")"
+                        data-status="@statusText"
+                        data-points="@task.Points">
+                        <td class="task-cell">
+                            <strong>@task.Title</strong>
+                            <div class="task-desc">@(string.IsNullOrEmpty(task.Description) ? "Aucune description" : task.Description)</div>
+                        </td>
+                        <td><span class="category-badge">@(task.Category?.Icon ?? "📋") @(task.Category?.Name ?? "-")</span></td>
+                        <td>@(task.AssignedToUserId == currentUserId ? "Moi-même" : (task.AssignedToUser?.FullName ?? "-"))</td>
+                        <td class="@dateClass">@(task.DueDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td><span class="points-badge">⭐ @task.Points</span></td>
+                        <td><span class="status-badge @statusClass">@statusText</span></td>
+                        <td class="actions-cell">
+                            @if (canComplete)
+                            {
+                                <form asp-action="Complete" asp-route-id="@task.Id" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-complete" title="Terminer" onclick="return confirm('Terminer cette tâche ? Vous gagnerez @task.Points points.')">
+                                        <i class="fas fa-check-circle"></i>
+                                    </button>
+                                </form>
+                            }
+                            @if (isAdmin)
+                            {
+                                <a asp-action="Edit" asp-route-id="@task.Id" class="action-icon edit" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@task.Id" class="action-icon delete" title="Supprimer">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #f5f7fb;
+    }
+
+    .tasks-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* Barre de recherche et filtres */
+    .filters-bar {
+        background: white;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .search-box {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+    }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+    .search-input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: 1px solid #e5e7eb;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+    .filter-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 10px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+    .btn-reset {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 20px;
+        background: #f1f5f9;
+        border: none;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-reset:hover {
+            background: #e2e8f0;
+        }
+
+    /* Table */
+    .table-wrapper {
+        background: white;
+        border-radius: 16px;
+        overflow-x: auto;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .task-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+        .task-table th {
+            text-align: left;
+            padding: 16px 16px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+
+        .task-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .task-table tbody tr {
+            transition: all 0.2s;
+        }
+
+            .task-table tbody tr:hover {
+                background: #faf5ff;
+            }
+
+    /* Cellules */
+    .task-cell strong {
+        font-size: 0.9rem;
+        color: #1f2937;
+    }
+
+    .task-desc {
+        font-size: 0.75rem;
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+    .category-badge {
+        background: #f1f5f9;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        color: #475569;
+        display: inline-block;
+    }
+
+    .points-badge {
+        background: #fef3c7;
+        color: #d97706;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+        .status-badge.status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.status-late {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    /* Dates */
+    .date-past {
+        color: #ef4444;
+        font-weight: 500;
+    }
+
+    .date-today {
+        color: #f59e0b;
+        font-weight: 500;
+    }
+
+    .date-future {
+        color: #10b981;
+    }
+
+    .date-none {
+        color: #94a3b8;
+    }
+
+    /* Actions */
+    .actions-cell {
+        white-space: nowrap;
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    .btn-complete {
+        background: #10b981;
+        color: white;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-right: 6px;
+    }
+
+        .btn-complete:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+
+    .action-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        text-decoration: none;
+        margin: 0 2px;
+    }
+
+        .action-icon.edit {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+            .action-icon.edit:hover {
+                background: #d97706;
+                color: white;
+                transform: scale(1.05);
+            }
+
+        .action-icon.delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+            .action-icon.delete:hover {
+                background: #dc2626;
+                color: white;
+                transform: scale(1.05);
+            }
+
+    /* Lignes masquées */
+    .task-row.hidden {
+        display: none;
+    }
+
+    @@media (max-width: 768px) {
+        .tasks-container {
+            padding: 16px;
+        }
+
+        .filters-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-group {
+            justify-content: flex-start;
+        }
+
+        .task-table th, .task-table td {
+            padding: 12px;
+        }
+
+        .task-desc {
+            max-width: 180px;
+            white-space: normal;
+        }
+    }
+</style>
+
+<script>
+    // Éléments DOM
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const assignedFilter = document.getElementById('assignedFilter');
+    const resetBtn = document.getElementById('resetFilters');
+    const rows = document.querySelectorAll('.task-row');
+
+    // Fonction de filtrage
+    function filterTasks() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusValue = statusFilter.value;
+        const categoryValue = categoryFilter.value;
+        const assignedValue = assignedFilter.value;
+
+        rows.forEach(row => {
+            const title = row.dataset.title || '';
+            const category = row.dataset.category || '';
+            const assigned = row.dataset.assigned || '';
+            const status = row.dataset.status || '';
+
+            let show = true;
+
+            // Recherche texte
+            if (searchTerm && !title.includes(searchTerm)) {
+                show = false;
+            }
+
+            // Filtre statut
+            if (statusValue !== 'all') {
+                if (statusValue === 'pending' && status !== 'En cours') show = false;
+                if (statusValue === 'completed' && status !== 'Terminée') show = false;
+                if (statusValue === 'late' && status !== 'En retard') show = false;
+            }
+
+            // Filtre catégorie
+            if (categoryValue !== 'all' && category !== categoryValue) {
+                show = false;
+            }
+
+            // Filtre assigné
+            if (assignedValue !== 'all') {
+                if (assignedValue === 'me' && assigned !== 'Moi-même') show = false;
+                if (assignedValue !== 'me' && assignedValue !== 'all' && assigned !== assignedValue) show = false;
+            }
+
+            if (show) {
+                row.classList.remove('hidden');
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+    }
+
+    // Écouteurs d'événements
+    searchInput.addEventListener('input', filterTasks);
+    statusFilter.addEventListener('change', filterTasks);
+    categoryFilter.addEventListener('change', filterTasks);
+    assignedFilter.addEventListener('change', filterTasks);
+
+    // Réinitialisation
+    resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        statusFilter.value = 'all';
+        categoryFilter.value = 'all';
+        assignedFilter.value = 'all';
+        filterTasks();
+    });
+</script>
+<script>
+    // Fonction pour rafraîchir les points après avoir terminé une tâche
+    function refreshPoints() {
+        fetch('/api/api/points')
+            .then(response => response.json())
+            .then(data => {
+                const pointsSpan = document.getElementById('userPoints');
+                if (pointsSpan) {
+                    pointsSpan.textContent = data.points;
+                }
+            })
+            .catch(error => console.error('Erreur:', error));
+    }
+
+    // Intercepter le formulaire de complétion
+    document.querySelectorAll('.complete-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            setTimeout(() => {
+                refreshPoints();
+            }, 500);
+        });
+    });
+</script>

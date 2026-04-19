@@ -1,0 +1,80 @@
+﻿@model Darna.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Supprimer la tâche";
+    var cannotDelete = ViewBag.CannotDelete == true;
+    var cannotDeleteReason = ViewBag.CannotDeleteReason;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-danger text-white rounded-top-4 py-3">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-trash-alt me-2"></i> Supprimer la tâche
+                    </h3>
+                </div>
+                <div class="card-body p-4 text-center">
+
+                    @if (cannotDelete)
+                    {
+                        <!-- Message d'erreur si suppression impossible -->
+                        <div class="mb-4">
+                            <i class="fas fa-ban fa-4x text-danger mb-3"></i>
+                            <h4 class="fw-bold mb-3">❌ Suppression impossible</h4>
+                            <div class="alert alert-danger rounded-3">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                @cannotDeleteReason
+                            </div>
+                            <div class="bg-light rounded-3 p-3 mb-4">
+                                <p class="mb-1"><strong>Tâche :</strong> @Model.Title</p>
+                                <p class="mb-1"><strong>Date limite :</strong> @(Model.DueDate?.ToString("dd/MM/yyyy") ?? "Aucune date")</p>
+                                <p class="mb-0"><strong>Statut :</strong> @(Model.Status == TaskItemStatus.Completed ? "Terminée" : "En cours")</p>
+                            </div>
+                            <a asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                                <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Formulaire de confirmation de suppression -->
+                        <div class="mb-4">
+                            <i class="fas fa-question-circle fa-4x text-warning mb-3"></i>
+                            <h4 class="fw-bold mb-3">Êtes-vous sûr de vouloir supprimer ?</h4>
+
+                            <div class="bg-light rounded-3 p-3 mb-4">
+                                <p class="mb-1"><strong>Tâche :</strong> @Model.Title</p>
+                                <p class="mb-1"><strong>Points :</strong> @Model.Points pts</p>
+                                <p class="mb-1"><strong>Catégorie :</strong> @(Model.Category?.Name ?? "Sans catégorie")</p>
+                                @if (Model.AssignedToUser != null)
+                                {
+                                    <p class="mb-0"><strong>Assigné à :</strong> @Model.AssignedToUser.FullName</p>
+                                }
+                            </div>
+
+                            <div class="alert alert-warning rounded-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Cette action est irréversible.
+                            </div>
+
+                            <form asp-action="Delete" method="post">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                @Html.AntiForgeryToken()
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <button type="submit" class="btn btn-danger rounded-pill px-4">
+                                        <i class="fas fa-trash-alt me-2"></i> Confirmer
+                                    </button>
+                                    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                                        <i class="fas fa-arrow-left me-2"></i> Annuler
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

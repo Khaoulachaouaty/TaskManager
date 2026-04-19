@@ -1,0 +1,414 @@
+﻿@using Darna.Models
+@using Darna.ViewModels
+@model TaskCardViewModel
+
+@{
+    var task = Model.Task;
+    var isAdmin = Model.IsAdmin;
+    var currentUserId = Model.CurrentUserId;
+    var today = Model.Today;
+    var isLate = Model.IsLate;
+    var isCompleted = Model.IsCompleted;
+
+    var hasDueDate = task.DueDate.HasValue;
+    var isPastDate = hasDueDate && task.DueDate.Value.Date < today;
+    var isTodayDate = hasDueDate && task.DueDate.Value.Date == today;
+    var noDate = !hasDueDate;
+
+    var canComplete = task.Status == TaskItemStatus.Pending
+                      && task.AssignedToUserId == currentUserId
+                      && (noDate || isTodayDate);
+
+    var canEdit = isAdmin && (noDate || isPastDate);
+    var canDelete = isAdmin && (noDate || isPastDate);
+}
+
+<div class="modern-task-card @(isLate ? "urgent" : (isCompleted ? "completed" : "pending"))">
+    <div class="card-header">
+        <div class="card-badge">
+            <span class="badge @(isLate ? "danger" : (isCompleted ? "success" : "warning"))">
+                @if (isLate)
+                {
+                    <i class="fas fa-exclamation-triangle"></i>
+                }
+                else if (isCompleted)
+                {
+
+                    <i class="fas fa-check"></i>
+                }
+                else
+                {
+
+                    <i class="fas fa-clock"></i>
+                }
+                @(isLate ? "Urgent" : (isCompleted ? "Terminé" : "En cours"))
+            </span>
+        </div>
+        <div class="card-points">
+            <i class="fas fa-star"></i>
+            <span>@task.Points</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="card-category">
+            <span class="category-icon">@(task.Category?.Icon ?? "📋")</span>
+            <span class="category-name">@(task.Category?.Name ?? "Sans catégorie")</span>
+        </div>
+
+        <h3 class="card-title">@task.Title</h3>
+        <p class="card-description">@(string.IsNullOrEmpty(task.Description) ? "Aucune description" : task.Description)</p>
+
+        @if (task.AssignedToUser != null)
+        {
+            <div class="card-assigned">
+                <div class="assigned-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="assigned-info">
+                    <span class="assigned-label">Assigné à</span>
+                    <strong class="assigned-name">
+                        @if (task.AssignedToUserId == currentUserId)
+                        {
+                            <span>Moi-même</span>
+                        }
+                        else
+                        {
+                            @task.AssignedToUser.FullName
+                        }
+                    </strong>
+                </div>
+            </div>
+        }
+
+        @if (task.DueDate.HasValue)
+        {
+            <div class="card-date @(isPastDate && !isCompleted ? "past" : (isTodayDate ? "today" : "future"))">
+                <i class="fas @(isPastDate ? "fa-calendar-times" : (isTodayDate ? "fa-calendar-day" : "fa-calendar-alt"))"></i>
+                <div>
+                    <span class="date-label">Date limite</span>
+                    <strong>@task.DueDate.Value.ToString("dddd dd MMMM")</strong>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card-date none">
+                <i class="fas fa-infinity"></i>
+                <div>
+                    <span class="date-label">Date limite</span>
+                    <strong>Aucune date</strong>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="card-footer">
+        @if (canComplete && !isCompleted)
+        {
+            <form asp-action="Complete" asp-route-id="@task.Id" method="post" class="complete-form">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-complete" onclick="return confirm('Terminer cette tâche ? Vous gagnerez @task.Points points.')">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Marquer comme terminée</span>
+                </button>
+            </form>
+        }
+        else if (!isCompleted && task.AssignedToUserId == currentUserId && isPastDate)
+        {
+            <div class="blocked-message">
+                <i class="fas fa-ban"></i>
+                <span>Date dépassée - Tâche non terminable</span>
+            </div>
+        }
+
+        @if (isAdmin && !isCompleted)
+        {
+            <div class="card-actions">
+                @if (canEdit)
+                {
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="action-btn edit" title="Modifier">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                }
+                @if (canDelete)
+                {
+                    <a asp-action="Delete" asp-route-id="@task.Id" class="action-btn delete" title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .modern-task-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+        .modern-task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+
+        .modern-task-card.pending {
+            border-top: 3px solid #f59e0b;
+        }
+
+        .modern-task-card.completed {
+            border-top: 3px solid #10b981;
+            opacity: 0.85;
+        }
+
+        .modern-task-card.urgent {
+            border-top: 3px solid #ef4444;
+            background: linear-gradient(135deg, #fff, #fef2f2);
+        }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+        .badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    .card-points {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #fef3c7, #fffbeb);
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #d97706;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .card-category {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f3f4f6;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        margin-bottom: 12px;
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .card-description {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-bottom: 16px;
+        line-height: 1.4;
+    }
+
+    .card-assigned {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f9fafb;
+        border-radius: 16px;
+        margin-bottom: 16px;
+    }
+
+    .assigned-avatar {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .assigned-info {
+        flex: 1;
+    }
+
+    .assigned-label {
+        display: block;
+        font-size: 0.65rem;
+        color: #6b7280;
+    }
+
+    .assigned-name {
+        font-size: 0.85rem;
+        color: #374151;
+    }
+
+    .card-date {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        background: #f9fafb;
+        border-radius: 16px;
+    }
+
+        .card-date i {
+            font-size: 1.2rem;
+        }
+
+        .card-date.past i {
+            color: #ef4444;
+        }
+
+        .card-date.today i {
+            color: #f59e0b;
+        }
+
+        .card-date.future i {
+            color: #10b981;
+        }
+
+    .date-label {
+        display: block;
+        font-size: 0.65rem;
+        color: #6b7280;
+    }
+
+    .card-footer {
+        padding: 16px 20px 20px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-complete {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+        .btn-complete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+    .blocked-message {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #fef2f2;
+        color: #dc2626;
+        padding: 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 12px;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .action-btn.edit {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+            .action-btn.edit:hover {
+                background: #d97706;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+        .action-btn.delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+            .action-btn.delete:hover {
+                background: #dc2626;
+                color: white;
+                transform: translateY(-2px);
+            }
+
+    @@media (max-width: 768px) {
+        .modern-task-card {
+            margin: 0 10px;
+        }
+
+        .card-header {
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        .card-footer {
+            padding: 12px 16px 16px;
+        }
+    }
+</style>

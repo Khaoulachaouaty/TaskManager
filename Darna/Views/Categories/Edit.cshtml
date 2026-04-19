@@ -1,0 +1,188 @@
+﻿@model Darna.Models.Category
+
+@{
+    ViewData["Title"] = "Modifier la catégorie";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-warning text-white rounded-top-4 py-3">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-edit me-2"></i> Modifier la catégorie
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <form method="post">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <input type="hidden" name="HouseholdId" value="@Model.HouseholdId" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nom</label>
+                            <input name="Name" class="form-control" value="@Model.Name" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description</label>
+                            <textarea name="Description" class="form-control" rows="3">@Model.Description</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Icône</label>
+
+                            <!-- Grille d'icônes - MÊMES QUE DANS CREATE -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🧹">
+                                        <span class="display-6">🧹</span>
+                                        <small>Nettoyage</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🍳">
+                                        <span class="display-6">🍳</span>
+                                        <small>Cuisine</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🛒">
+                                        <span class="display-6">🛒</span>
+                                        <small>Courses</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🌿">
+                                        <span class="display-6">🌿</span>
+                                        <small>Jardin</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="📋">
+                                        <span class="display-6">📋</span>
+                                        <small>Admin</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🧺">
+                                        <span class="display-6">🧺</span>
+                                        <small>Buanderie</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🗑️">
+                                        <span class="display-6">🗑️</span>
+                                        <small>Déchets</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🔧">
+                                        <span class="display-6">🔧</span>
+                                        <small>Bricolage</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🧽">
+                                        <span class="display-6">🧽</span>
+                                        <small>Salle de bain</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🪴">
+                                        <span class="display-6">🪴</span>
+                                        <small>Plantes</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🐕">
+                                        <span class="display-6">🐕</span>
+                                        <small>Animaux</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="icon-option text-center p-2 rounded-3" data-icon="🚗">
+                                        <span class="display-6">🚗</span>
+                                        <small>Voiture</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input name="Icon" id="selectedIcon" type="hidden" value="@Model.Icon" />
+
+                            <div class="mt-2">
+                                <label class="form-label">Ou entrez un icône personnalisé</label>
+                                <input type="text" id="customIcon" class="form-control" placeholder="Ex: 🎮, 📚, 🎵" />
+                                <small class="text-muted">Cliquez sur un icône ci-dessus ou écrivez le vôtre</small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning rounded-pill py-2">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill py-2">
+                                <i class="fas fa-arrow-left me-2"></i> Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sélection d'icône prédéfinie
+        document.querySelectorAll('.icon-option').forEach(icon => {
+            // Mettre en surbrillance l'icône actuelle
+            if (icon.dataset.icon === '@Model.Icon') {
+                icon.classList.add('selected');
+            }
+
+            icon.addEventListener('click', function() {
+                document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                document.getElementById('selectedIcon').value = this.dataset.icon;
+                document.getElementById('customIcon').value = '';
+            });
+        });
+
+        // Icône personnalisée
+        document.getElementById('customIcon').addEventListener('input', function() {
+            document.querySelectorAll('.icon-option').forEach(i => i.classList.remove('selected'));
+            document.getElementById('selectedIcon').value = this.value;
+        });
+    </script>
+}
+
+<style>
+    .icon-option {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid #e2e8f0;
+        background: white;
+    }
+
+        .icon-option:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+            border-color: #6366f1;
+        }
+
+        .icon-option.selected {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+    .display-6 {
+        font-size: 2rem;
+    }
+</style>

@@ -1,0 +1,811 @@
+﻿@model IEnumerable<Darna.Models.Household>
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Ma colocation";
+}
+
+<div class="container py-4">
+    <!-- En-tête avec dégradé -->
+    <div class="welcome-section text-center mb-5 p-5 rounded-4">
+        <div class="welcome-icon mb-3">
+            <i class="fas fa-home fa-4x"></i>
+        </div>
+        <h1 class="display-5 fw-bold mb-2">Ma colocation</h1>
+        <p class="text-white-50 mb-0">Gérez votre espace de vie et organisez vos tâches</p>
+    </div>
+
+    <!-- Actions principales -->
+    <div class="d-flex justify-content-end mb-4">
+        @if (User.FindFirst("HouseholdId")?.Value == null)
+        {
+            <div class="action-buttons">
+                <a asp-action="Create" class="btn btn-primary rounded-pill me-2 px-4">
+                    <i class="fas fa-plus me-2"></i> Créer une colocation
+                </a>
+                <a asp-action="Join" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-door-open me-2"></i> Rejoindre
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any() || Model.First() == null)
+    {
+        <!-- État vide -->
+        <div class="empty-state text-center py-5">
+            <div class="empty-icon mb-4">
+                <i class="fas fa-building fa-5x"></i>
+            </div>
+            <h3 class="fw-bold mb-3">Aucune colocation</h3>
+            <p class="text-muted mb-4">Créez votre première colocation ou rejoignez-en une avec un code d'invitation.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a asp-action="Create" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-plus me-2"></i> Créer une colocation
+                </a>
+                <a asp-action="Join" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-door-open me-2"></i> Rejoindre
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        var household = Model.First();
+        var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var isAdmin = household.CreatedByUserId == currentUserId;
+        var householdName = household.Name;
+        var householdAccessCode = household.AccessCode;
+        var householdId = household.Id;
+
+        <!-- Carte principale -->
+        <div class="row g-4">
+            <!-- Colonne gauche : Informations -->
+            <div class="col-lg-5">
+                <div class="info-card h-100">
+                    <div class="card-header-custom">
+                        <i class="fas fa-info-circle me-2"></i> Informations
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="info-item">
+                            <label>Nom</label>
+                            <h3 class="fw-bold mb-0">@household.Name</h3>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Description</label>
+                            <p class="mb-0">
+                                @if (string.IsNullOrEmpty(household.Description))
+                                {
+                                    <span class="text-muted fst-italic">Aucune description</span>
+                                }
+                                else
+                                {
+                                    @household.Description
+                                }
+                            </p>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Date de création</label>
+                            <p class="mb-0">
+                                <i class="far fa-calendar-alt me-2 text-primary"></i>
+                                @household.CreatedDate.ToString("dd MMMM yyyy")
+                            </p>
+                        </div>
+
+                        <div class="info-item">
+                            <label>Code d'invitation</label>
+                            <div class="invite-code">
+                                <code>@household.AccessCode</code>
+                                <button class="btn-copy" data-code="@household.AccessCode">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">Partagez ce code pour inviter</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne droite : Statistiques et actions -->
+            <div class="col-lg-7">
+                <div class="row g-4">
+                    <!-- Statistiques -->
+                    <div class="col-md-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon">
+                                <i class="fas fa-users fa-3x"></i>
+                            </div>
+                            <div class="stat-number">@(household.Members?.Count ?? 0)</div>
+                            <div class="stat-label">Membres</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon">
+                                <i class="fas fa-tasks fa-3x"></i>
+                            </div>
+                            <div class="stat-number">@(household.Tasks?.Count ?? 0)</div>
+                            <div class="stat-label">Tâches</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions rapides -->
+                    <div class="col-12">
+                        <div class="actions-card">
+                            <div class="actions-title">
+                                <i class="fas fa-bolt me-2"></i> Actions rapides
+                            </div>
+                            <div class="actions-grid">
+                                <a asp-controller="Categories" asp-action="Index" class="action-btn">
+                                    <i class="fas fa-tags"></i>
+                                    <span>Catégories</span>
+                                </a>
+                                <a asp-controller="TaskItems" asp-action="Index" class="action-btn">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>Tâches</span>
+                                </a>
+                                <a asp-controller="Rewards" asp-action="Index" class="action-btn">
+                                    <i class="fas fa-gift"></i>
+                                    <span>Boutique</span>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@householdId" class="action-btn">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Détails</span>
+                                </a>
+
+                                @if (isAdmin)
+                                {
+                                    <button type="button" class="action-btn delete-btn" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                        <i class="fas fa-trash-alt"></i>
+                                        <span>Supprimer</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="action-btn leave-btn" data-bs-toggle="modal" data-bs-target="#leaveModal">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span>Quitter</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Membres -->
+        <div class="members-section mt-4">
+            <div class="members-header">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <i class="fas fa-users me-2"></i> Membres de la colocation
+                        <span class="members-count">@(household.Members?.Count ?? 0)</span>
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-crown me-1 text-warning"></i> Administrateur
+                    </small>
+                </div>
+            </div>
+            <div class="members-grid">
+                @if (household.Members != null && household.Members.Any())
+                {
+                    @foreach (var member in household.Members)
+                    {
+                        <div class="member-card">
+                            <div class="member-avatar">
+                                @if (member.FirstName != null && member.LastName != null)
+                                {
+                                    <span>@member.FirstName[0]@member.LastName[0]</span>
+                                }
+                                else
+                                {
+                                    <span>👤</span>
+                                }
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">@member.FullName</div>
+                                <div class="member-email">@member.Email</div>
+                            </div>
+                            <div class="member-role">
+                                @if (member.Id == household.CreatedByUserId)
+                                {
+                                    <span class="role-badge admin">
+                                        <i class="fas fa-crown me-1"></i> Admin
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="role-badge member">
+                                        <i class="fas fa-user me-1"></i> Membre
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-members">
+                        <i class="fas fa-users fa-3x text-muted opacity-25"></i>
+                        <p class="mt-2">Aucun membre pour le moment</p>
+                        <small>Partagez le code d'invitation</small>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- MODAL POUR QUITTER -->
+        <!-- ================================================================ -->
+        <div class="modal fade" id="leaveModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header bg-warning text-white rounded-top-4">
+                        <h5 class="modal-title">
+                            <i class="fas fa-sign-out-alt me-2"></i> Quitter la colocation
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <div class="warning-icon mb-3">
+                            <i class="fas fa-question-circle fa-4x text-warning"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Voulez-vous vraiment quitter ?</h4>
+                        <p class="text-muted mb-3">
+                            Vous êtes sur le point de quitter <strong class="text-warning">@householdName</strong>.
+                        </p>
+                        <div class="alert alert-info rounded-3 text-start">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Ce que cela signifie :</strong>
+                            <ul class="mt-2 mb-0">
+                                <li><i class="fas fa-eye-slash me-2"></i> Vous ne verrez plus les tâches</li>
+                                <li><i class="fas fa-star me-2"></i> Vos points sont conservés</li>
+                                <li><i class="fas fa-door-open me-2"></i> Vous pourrez revenir avec le code</li>
+                            </ul>
+                        </div>
+                        <div class="bg-light rounded-3 p-3 mt-3">
+                            <i class="fas fa-key me-1 text-muted"></i>
+                            <span class="small text-muted">Code pour revenir :</span>
+                            <div class="invite-code-modal mt-1">
+                                <code class="fs-5">@householdAccessCode</code>
+                                <button type="button" class="btn-copy-modal btn-sm" data-code="@householdAccessCode">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pb-4">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i> Annuler
+                        </button>
+                        <form asp-action="Leave" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-warning rounded-pill px-4">
+                                <i class="fas fa-sign-out-alt me-2"></i> Confirmer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- MODAL POUR SUPPRIMER -->
+        <!-- ================================================================ -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header bg-danger text-white rounded-top-4">
+                        <h5 class="modal-title">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Supprimer la colocation
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <div class="warning-icon mb-3">
+                            <i class="fas fa-trash-alt fa-4x text-danger"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">⚠️ Action irréversible</h4>
+                        <p class="text-muted mb-3">
+                            Vous êtes sur le point de supprimer <strong class="text-danger">@householdName</strong>.
+                        </p>
+                        <div class="alert alert-danger rounded-3 text-start">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Cette action est irréversible !</strong>
+                            <ul class="mt-2 mb-0">
+                                <li><i class="fas fa-trash-alt me-2"></i> La colocation sera définitivement supprimée</li>
+                                <li><i class="fas fa-tasks me-2"></i> Toutes les tâches seront supprimées</li>
+                                <li><i class="fas fa-tags me-2"></i> Toutes les catégories seront supprimées</li>
+                                <li><i class="fas fa-gift me-2"></i> Toutes les récompenses seront supprimées</li>
+                                <li><i class="fas fa-users me-2"></i> Tous les membres seront retirés</li>
+                                <li class="text-success"><i class="fas fa-star me-2"></i> Les points sont conservés</li>
+                            </ul>
+                        </div>
+                        <div class="bg-light rounded-3 p-3 mt-3">
+                            <label class="fw-bold small text-muted">Confirmation requise</label>
+                            <p class="small text-muted mb-2">Tapez <strong class="text-danger">@householdName</strong> pour confirmer :</p>
+                            <input type="text" id="confirmDeleteName" class="form-control mt-2 text-center"
+                                   placeholder="Tapez le nom exact" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pb-4">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i> Annuler
+                        </button>
+                        <form asp-action="Delete" asp-route-id="@householdId" method="post" class="d-inline" id="deleteForm">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger rounded-pill px-4" id="confirmDeleteBtn" disabled>
+                                <i class="fas fa-trash-alt me-2"></i> Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================ -->
+        <!-- SCRIPTS À L'INTÉRIEUR DU BLOC ELSE -->
+        <!-- ================================================================ -->
+        <script>
+            // Copier le code d'accès principal
+            document.querySelectorAll('.btn-copy').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const code = this.dataset.code;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const originalHtml = this.innerHTML;
+                        this.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(() => {
+                            this.innerHTML = originalHtml;
+                        }, 2000);
+                    });
+                });
+            });
+
+            // Copier le code dans le modal
+            document.querySelectorAll('.btn-copy-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const code = this.dataset.code;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const originalHtml = this.innerHTML;
+                        this.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(() => {
+                            this.innerHTML = originalHtml;
+                        }, 2000);
+                    });
+                });
+            });
+
+            // Vérification pour la suppression
+            const confirmInput = document.getElementById('confirmDeleteName');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            const householdName = '@householdName';
+
+            if (confirmInput && confirmBtn) {
+                confirmInput.addEventListener('input', function() {
+                    if (this.value === householdName) {
+                        confirmBtn.disabled = false;
+                    } else {
+                        confirmBtn.disabled = true;
+                    }
+                });
+            }
+
+            // Reset du modal suppression
+            const deleteModal = document.getElementById('deleteModal');
+            if (deleteModal) {
+                deleteModal.addEventListener('hidden.bs.modal', function() {
+                    if (confirmInput) {
+                        confirmInput.value = '';
+                        if (confirmBtn) confirmBtn.disabled = true;
+                    }
+                });
+            }
+        </script>
+    }
+</div>
+
+<style>
+    /* Votre CSS ici avec @@keyframes et @@media */
+    :root {
+        --primary: #6366f1;
+        --secondary: #14b8a6;
+        --dark: #1e293b;
+        --light: #f8fafc;
+        --gray: #64748b;
+    }
+
+    .welcome-section {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+    }
+
+    .welcome-icon i {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .empty-state {
+        background: white;
+        border-radius: 24px;
+        padding: 60px 20px;
+    }
+
+    .empty-icon i {
+        color: var(--gray);
+        opacity: 0.3;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        padding: 16px 24px;
+        font-weight: 600;
+    }
+
+    .card-body-custom {
+        padding: 24px;
+    }
+
+    .info-item {
+        margin-bottom: 20px;
+    }
+
+        .info-item label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+    .invite-code {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--light);
+        padding: 10px 15px;
+        border-radius: 12px;
+    }
+
+        .invite-code code {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: transparent;
+            color: var(--primary);
+        }
+
+    .btn-copy, .btn-copy-modal {
+        background: white;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: var(--primary);
+    }
+
+        .btn-copy:hover, .btn-copy-modal:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+    .invite-code-modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: white;
+        padding: 8px 15px;
+        border-radius: 10px;
+        margin-top: 8px;
+    }
+
+        .invite-code-modal code {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: transparent;
+        }
+
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .stat-icon i {
+        color: var(--primary);
+        opacity: 0.7;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--dark);
+        margin: 10px 0 5px;
+    }
+
+    .stat-label {
+        color: var(--gray);
+        font-size: 0.85rem;
+    }
+
+    .actions-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .actions-title {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--dark);
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 12px;
+    }
+
+    .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        background: var(--light);
+        border-radius: 16px;
+        text-decoration: none;
+        color: var(--dark);
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        font-size: 0.9rem;
+    }
+
+        .action-btn i {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .action-btn span {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+            .action-btn:hover i {
+                color: white;
+            }
+
+    .delete-btn {
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+    }
+
+        .delete-btn i {
+            color: #dc2626 !important;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626 !important;
+            color: white !important;
+        }
+
+    .leave-btn {
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+    }
+
+        .leave-btn i {
+            color: #dc2626 !important;
+        }
+
+        .leave-btn:hover {
+            background: #dc2626 !important;
+            color: white !important;
+        }
+
+    .members-section {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .members-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .members-count {
+        background: var(--primary);
+        color: white;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        margin-left: 8px;
+    }
+
+    .members-grid {
+        padding: 20px 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+    }
+
+    .member-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        background: var(--light);
+        border-radius: 16px;
+        transition: all 0.2s ease;
+    }
+
+        .member-card:hover {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transform: translateX(5px);
+        }
+
+    .member-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .member-info {
+        flex: 1;
+    }
+
+    .member-name {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .member-email {
+        font-size: 0.75rem;
+        color: var(--gray);
+    }
+
+    .role-badge {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+        .role-badge.admin {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .role-badge.member {
+            background: #e2e8f0;
+            color: var(--gray);
+        }
+
+    .empty-members {
+        text-align: center;
+        padding: 40px;
+        color: var(--gray);
+    }
+
+    .modal-content {
+        border: none;
+    }
+
+    .warning-icon i {
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @@keyframes shake {
+        0%, 100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-5px);
+        }
+
+        75% {
+            transform: translateX(5px);
+        }
+    }
+
+    #confirmDeleteName:focus {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .actions-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .members-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-section {
+            padding: 30px 20px !important;
+        }
+
+            .welcome-section h1 {
+                font-size: 1.75rem;
+            }
+    }
+</style>

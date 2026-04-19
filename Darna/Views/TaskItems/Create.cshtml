@@ -1,0 +1,80 @@
+﻿@model Darna.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Créer une tâche";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-header bg-primary text-white rounded-top-4 py-3">
+                    <h3 class="mb-0 text-center">
+                        <i class="fas fa-plus-circle me-2"></i> Créer une tâche
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Titre</label>
+                            <input name="Title" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description</label>
+                            <textarea name="Description" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Points</label>
+                            <input name="Points" type="number" class="form-control" value="10" min="1" max="100" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Catégorie</label>
+                            <select name="CategoryId" class="form-select" required>
+                                <option value="">-- Sélectionner --</option>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var cat in ViewBag.Categories)
+                                    {
+                                        <option value="@cat.Id">@cat.Icon @cat.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Assigner à</label>
+                            <select name="AssignedToUserId" class="form-select">
+                                <option value="">-- Non assignée --</option>
+                                @if (ViewBag.Members != null)
+                                {
+                                    foreach (var member in ViewBag.Members)
+                                    {
+                                        <option value="@member.Id">@member.FullName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Date limite</label>
+                            <input name="DueDate" type="date" class="form-control" />
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary rounded-pill py-2">
+                                <i class="fas fa-check-circle me-2"></i> Créer
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill py-2">
+                                <i class="fas fa-arrow-left me-2"></i> Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

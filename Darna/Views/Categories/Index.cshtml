@@ -1,0 +1,130 @@
+﻿@model IEnumerable<Darna.Models.Category>
+
+@{
+    ViewData["Title"] = "Catégories";
+    var isAdmin = ViewBag.IsAdmin == true;
+}
+
+<div class="container py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 fw-bold">
+                <i class="fas fa-tags me-2 text-primary"></i> Catégories
+            </h1>
+            <p class="text-muted">Organisez vos tâches par catégorie</p>
+        </div>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary rounded-pill shadow-sm">
+                <i class="fas fa-plus me-2"></i> Nouvelle catégorie
+            </a>
+        }
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <!-- Message quand aucune catégorie -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-tags fa-5x text-muted opacity-25"></i>
+            </div>
+            <h3 class="text-muted">Aucune catégorie</h3>
+            <p class="text-muted">Créez des catégories pour organiser vos tâches.</p>
+            @if (isAdmin)
+            {
+                <a asp-action="Create" class="btn btn-primary rounded-pill mt-3">
+                    <i class="fas fa-plus me-2"></i> Créer une catégorie
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Grille des catégories -->
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 hover-card">
+                        <div class="card-body p-4 text-center">
+                            <!-- Icône -->
+                            <div class="category-icon mx-auto mb-3">
+                                <span class="display-1">@item.Icon</span>
+                            </div>
+
+                            <!-- Nom -->
+                            <h5 class="fw-bold mb-2">@item.Name</h5>
+
+                            <!-- Description -->
+                            <p class="text-muted small mb-3">
+                                @(string.IsNullOrEmpty(item.Description) ? "Aucune description" : item.Description)
+                            </p>
+
+                            <!-- Actions (seulement pour admin) -->
+                            @if (isAdmin)
+                            {
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning rounded-pill">
+                                        <i class="fas fa-edit me-1"></i> Modifier
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="fas fa-trash-alt me-1"></i> Supprimer
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-muted small">
+                                    <i class="fas fa-lock me-1"></i> Lecture seule
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .hover-card {
+        transition: all 0.3s ease;
+    }
+
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+        }
+
+    .category-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(20, 184, 166, 0.1) 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .display-1 {
+        font-size: 3rem;
+    }
+</style>
